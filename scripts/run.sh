@@ -4,8 +4,20 @@ set -e
 
 cd "$(dirname "$0")/.."
 
+# Parse arguments
+BUILD_CONFIG="debug"
+if [ "$1" = "--release" ] || [ "$1" = "-r" ]; then
+    BUILD_CONFIG="release"
+fi
+
 # Build
-swift build
+if [ "$BUILD_CONFIG" = "release" ]; then
+    echo "Building Release..."
+    swift build -c release
+else
+    echo "Building Debug..."
+    swift build
+fi
 
 # Create .app bundle structure
 APP_DIR=".build/Quink.app/Contents"
@@ -13,10 +25,10 @@ mkdir -p "$APP_DIR/MacOS"
 mkdir -p "$APP_DIR/Resources"
 
 # Copy executable
-cp .build/debug/MyWisprFlow "$APP_DIR/MacOS/Quink"
+cp ".build/$BUILD_CONFIG/MyWisprFlow" "$APP_DIR/MacOS/Quink"
 
 # Copy app icon
-ICON_SRC=".build/arm64-apple-macosx/debug/MyWisprFlow_MyWisprFlow.bundle/AppIcon.icns"
+ICON_SRC=".build/arm64-apple-macosx/$BUILD_CONFIG/MyWisprFlow_MyWisprFlow.bundle/AppIcon.icns"
 if [ -f "$ICON_SRC" ]; then
     cp "$ICON_SRC" "$APP_DIR/Resources/AppIcon.icns"
 elif [ -f "Sources/Resources/AppIcon.icns" ]; then
